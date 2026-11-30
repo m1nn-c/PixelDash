@@ -83,12 +83,13 @@ function part(geo,mat,sx,sy,sz,x,y,z,par){const m=new THREE.Mesh(geo,mat);m.scal
 function pivot(par,x,y,mat,w,h,d,oy){const q=new THREE.Group();q.position.set(x,y,0);part(geoB,mat,w,h,d,0,oy,0,q);par.add(q);return q}
 const qc=document.createElement('canvas');qc.width=qc.height=64;{const q=qc.getContext('2d');q.fillStyle='#ffc23c';q.fillRect(0,0,64,64);q.strokeStyle='#8a5a00';q.lineWidth=6;q.strokeRect(3,3,58,58);q.fillStyle='#7a4a00';q.font='bold 44px sans-serif';q.textAlign='center';q.fillText('?',32,48)}
 const qMat=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(qc)}),uMat=M('#8a6a46');
+function limb(par,x,y,mat,w,l1,l2){const h=new THREE.Group(),k=new THREE.Group();h.position.set(x,y,0);par.add(h);part(geoB,mat,w,l1,w,0,-l1/2,0,h);k.position.y=-l1;h.add(k);part(geoB,mat,w*.95,l2,w*.95,0,-l2/2,0,k);h.k=k;return h}
 function mkPlayer(){const G=new THREE.Group(),u=G.userData={},skin=M('#f2c394'),red=M('#e23b3b'),blue=M('#2f5bd8'),brn=M('#5a3418'),blk_=M('#111111');u.red=red;
  const B=u.body=new THREE.Group();B.position.y=.3;G.add(B);
- u.legL=pivot(B,-.1,0,blue,.2,.3,.22,-.15);u.legR=pivot(B,.1,0,blue,.2,.3,.22,-.15);
- [u.legL,u.legR].forEach(l=>part(geoB,brn,.22,.1,.3,0,-.28,.04,l));
+ u.legL=limb(B,-.1,0,blue,.2,.16,.15);u.legR=limb(B,.1,0,blue,.2,.16,.15);
+ [u.legL,u.legR].forEach(l=>part(geoB,brn,.22,.1,.3,0,-.14,.04,l.k));
  part(geoB,blue,.46,.22,.34,0,.12,0,B);part(geoB,red,.46,.2,.32,0,.3,0,B);
- u.armL=pivot(B,-.3,.38,red,.14,.3,.14,-.13);u.armR=pivot(B,.3,.38,red,.14,.3,.14,-.13);
+ u.armL=limb(B,-.3,.38,red,.14,.15,.14);u.armR=limb(B,.3,.38,red,.14,.15,.14);[u.armL,u.armR].forEach(l=>part(geoS,skin,.08,.08,.08,0,-.14,0,l.k));
  part(geoS,skin,.17,.17,.17,0,.56,0,B);part(geoS,red,.19,.1,.19,0,.66,0,B);part(geoB,red,.2,.04,.14,0,.63,.17,B);
  part(geoS,blk_,.025,.025,.025,-.06,.58,.15,B);part(geoS,blk_,.025,.025,.025,.06,.58,.15,B);
  const sh=u.shield=part(geoS,new THREE.MeshBasicMaterial({color:'#5cf0ff',transparent:true,opacity:.25}),.62,.62,.62,0,.45,0,G);sh.visible=false;
@@ -102,11 +103,16 @@ function mkBossMesh(){const G=new THREE.Group(),bm=M('#7d8597'),u=G.userData={ma
  return G}
 const mkCoin=c=>{const m=new THREE.Mesh(coinG,M('#ffd83a','#664400'));m.position.set(c.x/T,(448-c.y)/T,0);return m};
 const mkMv=m=>part(geoB,M('#c9a14a'),m.w/T,.4,1.6,0,0,0);
-function mkEn(e){const G=new THREE.Group();
- if(e.fish){const o=M('#ff8a3a');part(geoS,o,.45,.26,.22,0,0,0,G);part(coneG,o,.2,.3,.1,-.5,0,0,G).rotation.z=Math.PI/2;part(geoS,MB('#fff'),.07,.07,.07,.25,.08,.15,G);part(geoS,MB('#000'),.035,.035,.035,.29,.08,.19,G);return G}
- const br=M('#8b4a2b'),dk=M('#2a1a10'),u=G.userData={f:[]};
- part(geoS,br,.4,.34,.4,0,.4,0,G);for(const x of[-.14,.14])u.f.push(part(geoB,dk,.2,.12,.28,x,.07,0,G));
- for(const x of[-.12,.12]){part(geoS,MB('#fff'),.08,.1,.05,x,.42,.34,G);part(geoS,MB('#000'),.035,.045,.03,x,.42,.38,G)}return G}
+function mkEn(e){const G=new THREE.Group(),u=G.userData={f:[]},W_=MB('#ffffff'),K_=MB('#1a1a2e');
+ if(e.fish){const o=M('#ffb36b'),fin=M('#ff8f5a');part(geoS,o,.42,.3,.28,0,0,0,G);part(coneG,fin,.2,.32,.08,-.5,0,0,G).rotation.z=Math.PI/2;part(geoS,fin,.14,.1,.04,0,.28,0,G);
+  part(geoS,W_,.12,.12,.06,.2,.08,.25,G);part(geoS,K_,.07,.07,.04,.23,.08,.29,G);part(geoS,W_,.025,.025,.02,.25,.11,.33,G);part(geoS,MB('#ff7fa8'),.07,.05,.02,.15,-.07,.27,G);return G}
+ const c=['#ff8fbf','#7fe3b0','#b9a2ff'][Math.abs(Math.floor(e.x/T))%3];
+ part(geoS,M(c),.44,.4,.4,0,.42,0,G);
+ part(cylG,M('#4cb85a'),.025,.14,.025,0,.84,0,G);part(geoS,M('#5ccf6a'),.11,.05,.06,.08,.93,0,G).rotation.z=.5;
+ for(const x of[-.15,.15]){part(geoS,W_,.12,.14,.07,x,.5,.34,G);part(geoS,K_,.075,.09,.05,x,.5,.39,G);part(geoS,W_,.025,.025,.02,x+.02,.54,.43,G);part(geoS,MB('#ff5c8a'),.07,.045,.02,x*1.75,.37,.3,G)}
+ const sm=new THREE.Mesh(new THREE.TorusGeometry(.06,.014,6,10,Math.PI),MB('#7a2a4a'));sm.position.set(0,.4,.4);sm.rotation.z=Math.PI;G.add(sm);
+ for(const x of[-.17,.17])u.f.push(part(geoS,M('#6b4a7a'),.12,.08,.14,x,.07,.08,G));
+ G.scale.setScalar(.88);return G}
 function mkItem(o){const G=new THREE.Group();
  if(o.t==='m'){part(geoB,M('#f4e3c1'),.26,.22,.26,0,.12,0,G);const c=part(geoS,M('#e23b3b'),.34,.24,.34,0,.3,0,G);part(geoS,MB('#fff'),.07,.07,.07,.12,.4,.22,G);part(geoS,MB('#fff'),.07,.07,.07,-.12,.38,.22,G)}
  else{part(cylG,M('#2e9e4f'),.04,.4,.04,0,.2,0,G);part(geoS,M('#ff8a1f','#552200'),.28,.2,.12,0,.45,0,G);part(geoS,M('#ffe14a','#665500'),.1,.1,.14,0,.45,.02,G)}
@@ -183,6 +189,27 @@ function hurt(){if(p.inv>0||st!=='play')return;if(p.pw>0){p.pw=0;p.inv=90;snd(25
 const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
 function volley(P){const b=boss,bx=b.x+28,by=b.y+22,a0=Math.atan2(p.y+15-by,p.x+11-bx),s=3.2+b.ph*.7;for(let i=0;i<P.n;i++){const a=a0+(i-(P.n-1)/2)*.24;rk.push({x:bx-6,y:by-6,w:12,h:12,vx:Math.cos(a)*s,vy:Math.sin(a)*s})}snd(240,.2,'square',120)}
+// ---------- MUSIC (procedural chiptune, M = mute) ----------
+const bars=(L,B,P)=>({lead:[].concat(...L),bass:[].concat(...B.map(r=>P.map(o=>o==null?null:r+o)))});
+const P1=[0,null,12,null,0,null,12,null],P2=[0,null,null,null,7,null,null,null],P3=[0,null,0,null,0,null,12,null],P4=[0,0,12,0,0,0,12,0];
+const TR=[
+ {bpm:150,root:60,lw:'square',lv:.028,bw:'triangle',kick:1,...bars([[12,null,16,19,16,null,12,null],[17,null,21,24,21,null,17,null],[16,null,19,null,24,23,19,16],[14,null,19,null,17,16,14,null]],[-24,-19,-24,-17],P1)},
+ {bpm:105,root:57,lw:'sine',lv:.05,bw:'sine',kick:0,...bars([[12,15,19,15,12,15,19,15],[8,12,15,12,8,12,15,12],[15,19,22,19,15,19,22,19],[7,10,14,10,7,10,14,10]],[-24,-28,-21,-14],P2)},
+ {bpm:118,root:48,lw:'triangle',lv:.05,bw:'square',kick:0,...bars([[12,null,null,15,null,null,10,null],[8,null,null,12,null,null,7,null],[12,null,null,15,null,null,19,null],[17,null,15,null,14,null,null,null]],[-12,-16,-12,-17],P3)},
+ {bpm:176,root:57,lw:'sawtooth',lv:.022,bw:'square',kick:1,...bars([[12,null,12,15,null,12,null,10],[12,null,12,15,null,17,null,15],[12,null,12,15,null,12,null,10],[8,null,10,12,null,10,null,7]],[-24,-24,-24,-26],P4)}];
+let mN=0,mT=0,mC=-1,muted=false,mg;
+function ensureAC(){try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function note(m,t,d,type,v){const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+.01);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(mg);o.start(t);o.stop(t+d+.02)}
+function kick(t){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);gn.gain.setValueAtTime(.12,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(gn);gn.connect(mg);o.start(t);o.stop(t+.16)}
+const trk=()=>inSub==='w'?1:inSub==='u'?2:(boss&&!boss.dead&&st!=='title')?3:0;
+function mus(){if(!ac||muted||st==='boot'||st==='dead'||st==='over'||ac.state!=='running'){mT=0;return}
+ if(!mg){mg=ac.createGain();mg.gain.value=.6;mg.connect(ac.destination)}
+ const k=trk(),t=TR[k];if(k!==mC){mC=k;mN=0;mT=0}
+ const spb=60/t.bpm/2,now=ac.currentTime;if(mT<now)mT=now+.05;
+ while(mT<now+.25){const i=mN%t.lead.length,l=t.lead[i],b=t.bass[i];if(l!=null)note(t.root+l,mT,spb*.85,t.lw,t.lv);if(b!=null)note(t.root+b,mT,spb*1.6,t.bw,.06);if(t.kick&&i%4===0)kick(mT);mT+=spb;mN++}}
+addEventListener('keydown',e=>{ensureAC();if((e.key==='m'||e.key==='M')&&!e.repeat)muted=!muted});
+addEventListener('pointerdown',ensureAC);
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();if((e.clientX-r.left)/r.width*W>W-110&&(e.clientY-r.top)/r.height*H>H-30)muted=!muted});
 const PH=[0,{ts:44,sp:7,cd:100,n:1,st:70},{ts:30,sp:9,cd:72,n:3,st:55},{ts:18,sp:11.5,cd:46,n:5,st:40}];
 function upd(){tm++;
  if(st==='boot'){if(++bo>=230)st='title';return}
@@ -241,16 +268,20 @@ pm=mkPlayer();sc.add(pm);
 function syncPlayer(){const o=pm,u=o.userData;o.visible=st!=='over'&&!(p.inv>0&&p.inv%8<4);
  o.position.set((p.x+p.w/2)/T,(448-p.y-p.h)/T,0);
  const tr=p.f>0?Math.PI/2:-Math.PI/2;o.rotation.y+=(tr-o.rotation.y)*.35;
- const swim=water&&!p.on,sp=Math.min(Math.abs(p.vx)/3.9,1.4);p.ph+=swim?.22:Math.abs(p.vx)*.11;
- let lL=0,lR=0,aL=0,aR=0,lean=0,bob=0;
- if(st==='dead'){aL=aR=-2.6;lL=.5;lR=-.5;o.rotation.z=Math.sin(tm*.3)*.4}
- else{o.rotation.z=0;
-  if(swim){lean=.95;aL=-2.3+Math.sin(p.ph)*1.1;aR=-2.3+Math.sin(p.ph+Math.PI)*1.1;lL=Math.sin(p.ph*2)*.55;lR=-lL;bob=Math.sin(p.ph)*.03}
-  else if(!p.on){if(p.vy<0){aL=aR=-2.6;lL=-.6;lR=.3}else{aL=aR=-1;lL=.3;lR=-.3}}
-  else if(sp>.05){lL=Math.sin(p.ph)*.95*Math.min(sp,1);lR=-lL;aL=-lL*.9;aR=lL*.9;lean=.18*sp;bob=Math.abs(Math.sin(p.ph))*.06}
-  else{bob=Math.sin(tm*.06)*.012;aL=aR=Math.sin(tm*.06)*.05}}
- u.legL.rotation.x=lL;u.legR.rotation.x=lR;u.armL.rotation.x=aL;u.armR.rotation.x=aR;
- u.body.rotation.x+=(lean-u.body.rotation.x)*.3;u.body.position.y=.3+bob;
+ const swim=water&&!p.on,sp=Math.min(Math.abs(p.vx)/3.9,1.4),k=Math.min(sp,1.25);
+ p.ph+=swim?.16:.05+Math.abs(p.vx)*.036;
+ const sL=p.ph,sR=p.ph+Math.PI,a={hL:0,hR:0,kL:0,kR:0,aL:0,aR:0,eL:-.15,eR:-.15,lean:0,bob:0,tw:0},sn=Math.sin,cs=Math.cos,mx=Math.max;
+ o.rotation.z=0;
+ if(st==='dead'){a.aL=a.aR=-2.6;a.hL=.5;a.hR=-.5;a.kL=.6;o.rotation.z=sn(tm*.3)*.4}
+ else if(swim){a.lean=.95;a.aL=-2.4+sn(sL);a.aR=-2.4+sn(sR);a.eL=-.3-mx(0,sn(sL))*.8;a.eR=-.3-mx(0,sn(sR))*.8;a.hL=sn(sL*2)*.5;a.hR=-a.hL;a.kL=mx(0,-sn(sL*2))*.7;a.kR=mx(0,sn(sL*2))*.7;a.bob=sn(sL)*.03}
+ else if(!p.on){if(p.vy<0){a.hL=-1;a.kL=1.1;a.hR=.35;a.kR=.4;a.aL=a.aR=-2.5;a.eL=a.eR=-.3;a.lean=.1}else{a.hL=-.35;a.kL=.5;a.hR=.3;a.kR=.3;a.aL=a.aR=-1.1;a.eL=a.eR=-.4}}
+ else if(sp>.05){a.hL=-sn(sL)*.9*k;a.hR=-sn(sR)*.9*k;a.kL=mx(0,-sn(sL+1.3))*1.4*k;a.kR=mx(0,-sn(sR+1.3))*1.4*k;
+  a.aL=sn(sL)*.85*k;a.aR=sn(sR)*.85*k;a.eL=-(.6+.5*mx(0,-sn(sL)))*k-.15;a.eR=-(.6+.5*mx(0,-sn(sR)))*k-.15;
+  a.lean=.1+.14*k+(K.run?.08:0);a.tw=-sn(sL)*.16*k;a.bob=(1-cs(2*sL))*.03*k}
+ else{a.bob=sn(tm*.06)*.012;a.aL=a.aR=sn(tm*.06)*.05;a.eL=a.eR=-.2}
+ const lp=(q,v)=>{q.rotation.x+=(v-q.rotation.x)*.5};
+ lp(u.legL,a.hL);lp(u.legR,a.hR);lp(u.legL.k,a.kL);lp(u.legR.k,a.kR);lp(u.armL,a.aL);lp(u.armR,a.aR);lp(u.armL.k,a.eL);lp(u.armR.k,a.eR);
+ u.body.rotation.x+=(a.lean-u.body.rotation.x)*.25;u.body.rotation.y+=(a.tw-u.body.rotation.y)*.4;u.body.position.y=.3+a.bob;
  u.red.color.set(p.pw===2?'#ffffff':'#e23b3b');u.shield.visible=p.pw===1}
 function syncBoss(){const b=boss;if(!b)return;if(b.dead){if(b.m)b.m.visible=false;return}
  ensure(b,mkBossMesh);const m=b.m,u=m.userData;m.position.set((b.x+28)/T+(b.bs==='tele'?Math.sin(b.t*1.7)*.07:0),(448-b.y-b.h)/T,0);
@@ -266,9 +297,9 @@ function sync(){if(flagM){flagM.visible=!boss||boss.dead;flagM.userData.cl.rotat
  for(const c of cs){ensure(c,mkCoin);c.m.visible=!c.got;c.m.rotation.y=tm*.06+c.x}
  for(const m of mv){ensure(m,mkMv);m.m.position.set((m.x+m.w/2)/T,(448-m.y-6)/T,0)}
  for(const e of es){ensure(e,mkEn);const m=e.m;
-  if(e.fish){m.position.set((e.x+e.w/2)/T,(448-e.y-e.h/2)/T,0);m.scale.x=e.vx>0?1:-1}
-  else{m.position.set((e.x+e.w/2)/T,(448-e.y-e.h)/T,0);m.rotation.y=e.vx>0?Math.PI/2:-Math.PI/2;const f=m.userData.f,s=Math.sin(tm*.4+e.x)*.1;f[0].position.z=s;f[1].position.z=-s}
-  m.scale.y=e.a?1:.25;m.visible=e.a||e.t>0}
+  if(e.fish){m.position.set((e.x+e.w/2)/T,(448-e.y-e.h/2)/T,0);m.scale.x=e.vx>0?1:-1;m.scale.y=e.a?1:.25}
+  else{const q=Math.sin(tm*.22+e.x*.1);m.position.set((e.x+e.w/2)/T,(448-e.y-e.h)/T+(e.a?Math.abs(q)*.06:0),0);m.rotation.y=e.vx>0?Math.PI/2:-Math.PI/2;m.rotation.z=e.a?q*.06:0;const f=m.userData.f,w=Math.sin(tm*.4+e.x)*.12;f[0].position.z=w;f[1].position.z=-w;m.scale.set(e.a?.88*(1+q*.04):1.1,e.a?.88*(1-q*.05):.25,e.a?.88*(1+q*.04):1.1)}
+  m.visible=e.a||e.t>0}
  for(const o of its){ensure(o,mkItem);o.m.position.set((o.x+10)/T,(448-o.y-20)/T,0);if(o.t==='f')o.m.rotation.y=tm*.05}
  for(const o of fb){ensure(o,mkFb);o.m.position.set((o.x+4)/T,(448-o.y-4)/T,0)}
  for(const o of rk){ensure(o,mkBolt);o.m.position.set((o.x+6)/T,(448-o.y-6)/T,0)}
@@ -306,13 +337,14 @@ function hud(){ctx.clearRect(0,0,W,H);if(st==='boot'){bootScr();return}
  if(st==='clear')panel('Level '+(li+1)+' clear!','Coins '+got+'/'+cs.length+' · Score '+score,ct>40?(li<NL-1?'Press Enter or tap for the next level':'Press Enter or tap to finish'):'');
  if(st==='over')panel('Game over','Final score '+score+(score>=best&&score>0?' — new best!':''),'Press Enter or tap to return to the title');
  if(st==='win')panel('You beat all '+NL+' levels!','Final score '+score+' · Best '+Math.max(best,score),'Press Enter or tap to play again','Thanks for playing · by m1nn-c');
+ txt(muted?'♪ off (M)':'♪ on (M)',W-12,H-10,11,'#ffffffaa','right');
  if(fade>0){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,fade)+')';ctx.fillRect(0,0,W,H)}}
 function panel(a,b,c,d,e){ctx.fillStyle='#000b';ctx.fillRect(100,100,600,230);ctx.strokeStyle='#ffd83a';ctx.lineWidth=3;ctx.strokeRect(100,100,600,230);
  txt(a,400,165,44,'#ffd83a','center');txt(b,400,202,17,'#fff','center');txt(c,400,248,16,'#5cf08a','center');if(d)txt(d,400,282,12,'#cbd5ff','center');if(e)txt(e,400,312,13,'#ffd83a','center')}
 
 // ---------- LOOP ----------
 load(0);let last=performance.now(),acc=0;
-function frame(n){acc+=Math.min(n-last,100);last=n;while(acc>=1000/60){upd();acc-=1000/60}sync();hud();requestAnimationFrame(frame)}
+function frame(n){acc+=Math.min(n-last,100);last=n;while(acc>=1000/60){upd();acc-=1000/60}mus();sync();hud();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);cv.focus();
 </script>
 </body>
