@@ -1,6 +1,6 @@
 # Pixel Dash
 
-Pixel Dash 3D: a 5-level 3D platformer by m1nn-c (Three.js bundled, pipes to underground/underwater rooms, swimming, 3-phase boss). One static file, no build step.
+Pixel Dash 3D: a 10-level realistic-lit 3D platformer by m1nn-c (Three.js bundled, pipes to underground/underwater rooms, swimming, two bosses, ice, ceiling spikes). One static file, no build step.
 
 ## Deploy to Vercel
 - CLI: `npx vercel --prod` from this folder
