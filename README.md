@@ -10,4 +10,7 @@ Pixel Dash 3D: a 10-level realistic-lit 3D platformer by m1nn-c (Three.js bundle
 Arrows or A/D move · M mute music · Down/S enter a pipe (stand on top) · · Space/Up/W jump (hold for higher) · Shift run · X fire (with flower) · Enter/tap to continue. Touch buttons appear on phones.
 
 ## Files to upload
-index.html, three.min.js, vercel.json, README.md (all four; three.min.js is the 3D engine and must sit next to index.html).
+index.html, three.min.js (3D engine), peerjs.min.js (multiplayer), vercel.json, README.md. All five must sit in the same folder.
+
+## Multiplayer
+Main menu: Multiplayer, then Host a game (shows a 4-letter code). Friends choose Join a game and type the code. Up to 8 players, 5 shared lives: if one player dies, everyone dies. Rooms use WebRTC through the free public PeerJS signaling server, so you need no backend. Some strict networks (school/corporate Wi-Fi) can block WebRTC.
